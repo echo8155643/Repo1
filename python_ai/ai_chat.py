@@ -1,25 +1,32 @@
-import os
-from dotenv import load_dotenv
-from openai import OpenAI
+from client import create_client
 
-# 加载 .env 文件里的密码
-load_dotenv()
-
-# 安全地获取 API Key
-api_key = os.getenv("DEEPSEEK_API_KEY")
-
-client = OpenAI(
-    api_key=api_key,
-    base_url="https://api.deepseek.com"
-)
-
-print("正在呼叫 AI，请稍候...")
-response = client.chat.completions.create(
-    model="deepseek-chat",
-    messages=[
-        {"role": "user", "content": "你好，我是一名大二计算机学生，请用一句话鼓励我！"}
+def chat_loop():
+    client = create_client()
+    # 消息历史列表，实现多轮记忆的核心
+    messages = [
+        {"role": "system", "content": "你是一个乐于助人的计算机导师。"}
     ]
-)
+    
+    print("🚀 AI 助手已启动（输入 'exit' 退出）")
+    while True:
+        user_input = input("\n你: ")
+        if user_input.lower() == 'exit':
+            print("再见！")
+            break
+            
+        messages.append({"role": "user", "content": user_input})
+        
+        try:
+            response = client.chat.completions.create(
+                model="deepseek-chat",
+                messages=messages
+            )
+            ai_reply = response.choices[0].message.content
+            print(f"\nAI: {ai_reply}")
+            # 关键：把AI的回答也存进历史，它下次才能记住上下文
+            messages.append({"role": "assistant", "content": ai_reply})
+        except Exception as e:
+            print(f"❌ 请求出错: {e}")
 
-print("\n--- AI 的回复 ---")
-print(response.choices[0].message.content)
+if __name__ == "__main__":
+    chat_loop()

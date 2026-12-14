@@ -3,3 +3,5 @@ out/
 *.class
 .env
 python_ai/.env
+__pycache__/
+*.pyc
